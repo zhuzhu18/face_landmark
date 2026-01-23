@@ -49,20 +49,15 @@ class FaceLandmarksDataset(data.Dataset):
         df = pd.read_csv(sample['csv_path'])
         # 保持原有逻辑：读取第1、2列 (Index 1, 2) -> x, y
         # 假设 CSV 里的坐标是像素坐标
-        # landmarks = df.iloc[:, 1:3].values.astype(np.float32)
-        #
-        # # 转换为 Tensor
-        # img_tensor = self.transform(image)     # (3, 192, 192), [-1, 1]
-        #
-        # # Flatten landmarks
-        # landmarks_tensor = torch.from_numpy(landmarks.flatten())  # (480, )
-        #
-        # return {'img': img_tensor, 'landmarks': landmarks_tensor}
+        landmarks = df.iloc[:, 1:3].values.astype(np.float32)
 
-        pose = df.iloc[:, 1:3].values.astype(np.float32)
-        img_tensor = self.transform(image)  # (3, 192, 192), [-1, 1]
-        pose_tensor = torch.from_numpy(pose.flatten())  # (480, )
-        return {'img': img_tensor, 'pose': pose_tensor}
+        # 转换为 Tensor
+        img_tensor = self.transform(image)     # (3, 192, 192), [-1, 1]
+
+        # Flatten landmarks
+        landmarks_tensor = torch.from_numpy(landmarks.flatten())  # (480, )
+
+        return {'img': img_tensor, 'landmarks': landmarks_tensor}
 
     def get_transforms(self, opt):
         transform_list = []
