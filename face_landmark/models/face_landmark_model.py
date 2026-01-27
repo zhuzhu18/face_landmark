@@ -96,7 +96,7 @@ class FaceLandmarkModel(BaseModel):
         loss_dict = OrderedDict()
         # landmark loss
         if self.cri_landmark:
-            l_landmark = self.cri_landmark(self.output_landmarks, self.landmarks)
+            l_landmark = self.cri_landmark(self.output_landmarks, self.landmarks, self.weight)
             l_total += l_landmark
             loss_dict['l_landmark'] = l_landmark
         # pose loss
