@@ -27,12 +27,18 @@ class WeightedLandmarksDataset(data.Dataset):
         landmark_dict = {}
         for filename in scandir(self.landmark_dir, suffix='.csv', recursive=False, full_path=False):
             # sensetime_HELEN_2330955274_1_2.csv -> HELEN_2330955274_1_2
-            base_name = filename.replace('sensetime_', '').replace('.csv', '')
+            if opt['name'] in ['masked_faces', 'maskface_0126', 'sideface_0126']:
+                base_name = filename.replace('sensetime_out_', '').replace('.csv', '')
+            else:
+                base_name = filename.replace('sensetime_', '').replace('.csv', '')
             landmark_dict[base_name] = os.path.join(self.landmark_dir, filename)
         pose_dict = {}
         for filename in scandir(self.pose_dir, suffix='.csv', recursive=False, full_path=False):
             # sensetime_HELEN_2330955274_1_2.csv -> HELEN_2330955274_1_2
-            base_name = filename.replace('sensetime_pose_', '').replace('.csv', '')
+            if opt['name'] in ['masked_faces', 'maskface_0126', 'sideface_0126']:
+                base_name = filename.replace('sensetime_pose_out_', '').replace('.csv', '')
+            else:
+                base_name = filename.replace('sensetime_pose_', '').replace('.csv', '')
             pose_dict[base_name] = os.path.join(self.pose_dir, filename)
         base_name_set = set(landmark_dict.keys()).intersection(pose_dict.keys())
         for base_name in base_name_set:
