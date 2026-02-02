@@ -26,7 +26,11 @@ class FaceLandmarksDataset(data.Dataset):
 
         for filename in scandir(self.csv_dir, suffix='.csv', recursive=False, full_path=False):
             # sensetime_HELEN_2330955274_1_2.csv -> HELEN_2330955274_1_2
-            base_name = filename.replace('sensetime_pose_', '').replace('.csv', '')
+            # if opt['name'] in ['masked_faces', 'maskface_0126', 'sideface_0126']:
+            #     base_name = filename.replace('sensetime_pose_out_', '').replace('.csv', '')
+            # else:
+            #     base_name = filename.replace('sensetime_pose_', '').replace('.csv', '')
+            base_name = filename.replace('sensetime_visibility_out_', '').replace('.csv', '')
 
             if base_name in valid_images:
                 img_path = valid_images[base_name]
@@ -46,18 +50,23 @@ class FaceLandmarksDataset(data.Dataset):
         image = cv2.imdecode(img_np, cv2.IMREAD_COLOR)
 
         # 2. 读取关键点
+        # df = pd.read_csv(sample['csv_path'])
+        # # 保持原有逻辑：读取第1、2列 (Index 1, 2) -> x, y
+        # # 假设 CSV 里的坐标是像素坐标
+        # landmarks = df.iloc[:, 1:3].values.astype(np.float32)
+        #
+        # # 转换为 Tensor
+        # img_tensor = self.transform(image)     # (3, 192, 192), [-1, 1]
+        #
+        # # Flatten landmarks
+        # landmarks_tensor = torch.from_numpy(landmarks.flatten())  # (480, )
+        #
+        # return {'img': img_tensor, 'landmarks': landmarks_tensor}
         df = pd.read_csv(sample['csv_path'])
-        # 保持原有逻辑：读取第1、2列 (Index 1, 2) -> x, y
-        # 假设 CSV 里的坐标是像素坐标
-        landmarks = df.iloc[:, 1:3].values.astype(np.float32)
-
-        # 转换为 Tensor
-        img_tensor = self.transform(image)     # (3, 192, 192), [-1, 1]
-
-        # Flatten landmarks
-        landmarks_tensor = torch.from_numpy(landmarks.flatten())  # (480, )
-
-        return {'img': img_tensor, 'landmarks': landmarks_tensor}
+        visibility = df.iloc[:, 1:].values.astype(np.float32)
+        img_tensor = self.transform(image)
+        visibility_tensor = torch.from_numpy(visibility.flatten())
+        return {'img': img_tensor, 'visibility': visibility_tensor}
 
     def get_transforms(self, opt):
         transform_list = []

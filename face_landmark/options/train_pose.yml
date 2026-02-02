@@ -1,4 +1,4 @@
-name: train_face_pose
+name: face_pose_moredata
 # name: debug_model
 model_type: FaceLandmarkModel
 # model_type: BackboneFTModel
@@ -10,8 +10,8 @@ datasets:
   train_1:
     name: celeb
     type: FaceLandmarksDataset
-    image_dir: '/workspace/users/zzh/dataset/facelandmark/asset/celeb/image'
-    csv_dir: '/workspace/users/zzh/dataset/facelandmark/asset/celeb/sensetime_pose_out'
+    image_dir: '/workspace/users/zzh/dataset/data2/celeb/image'
+    csv_dir: '/workspace/users/zzh/dataset/data2/celeb/sensetime_pose_out'
     io_backend:
       type: disk
     dataset_enlarge_ratio: 1
@@ -35,8 +35,8 @@ datasets:
   train_2:
     name: custom
     type: FaceLandmarksDataset
-    image_dir: '/workspace/users/zzh/dataset/facelandmark/asset/custom/image'
-    csv_dir: '/workspace/users/zzh/dataset/facelandmark/asset/custom/sensetime_pose_out'
+    image_dir: '/workspace/users/zzh/dataset/data2/custom/image'
+    csv_dir: '/workspace/users/zzh/dataset/data2/custom/sensetime_pose_out'
     io_backend:
       type: disk
 
@@ -52,8 +52,8 @@ datasets:
   train_3:
     name: train
     type: FaceLandmarksDataset
-    image_dir: '/workspace/users/zzh/dataset/facelandmark/asset/train/image'
-    csv_dir: '/workspace/users/zzh/dataset/facelandmark/asset/train/sensetime_pose_out'
+    image_dir: '/workspace/users/zzh/dataset/data2/train/image'
+    csv_dir: '/workspace/users/zzh/dataset/data2/train/sensetime_pose_out'
     io_backend:
       type: disk
 
@@ -69,8 +69,59 @@ datasets:
   train_4:
     name: xhs1
     type: FaceLandmarksDataset
-    image_dir: '/workspace/users/zzh/dataset/facelandmark/asset/xhs1/image'
-    csv_dir: '/workspace/users/zzh/dataset/facelandmark/asset/xhs1/sensetime_pose_out'
+    image_dir: '/workspace/users/zzh/dataset/data2/xhs1/images'
+    csv_dir: '/workspace/users/zzh/dataset/data2/xhs1/sensetime_pose_out'
+    io_backend:
+      type: disk
+
+    augment:
+      cvtColor: 'bgr2rgb'
+      resize:
+        dsize: [ 192, 192 ]
+        interpolation: 'bilinear'
+      normalize:
+        mean: [ 127.5, 127.5, 127.5 ]
+        std: [ 127.5, 127.5, 127.5 ]
+      totensor: ~
+  train_5:
+    name: masked_faces
+    type: FaceLandmarksDataset
+    image_dir: '/workspace/users/zzh/dataset/data2/masked_faces/image'
+    csv_dir: '/workspace/users/zzh/dataset/data2/masked_faces/sensetime_pose_out'
+    io_backend:
+      type: disk
+
+    augment:
+      cvtColor: 'bgr2rgb'
+      resize:
+        dsize: [ 192, 192 ]
+        interpolation: 'bilinear'
+      normalize:
+        mean: [ 127.5, 127.5, 127.5 ]
+        std: [ 127.5, 127.5, 127.5 ]
+      totensor: ~
+  train_6:
+    name: maskface_0126
+    type: FaceLandmarksDataset
+    image_dir: '/workspace/users/zzh/dataset/data2/data3/maskface_0126/image'
+    csv_dir: '/workspace/users/zzh/dataset/data2/data3/maskface_0126/sensetime_pose_out'
+    io_backend:
+      type: disk
+
+    augment:
+      cvtColor: 'bgr2rgb'
+      resize:
+        dsize: [ 192, 192 ]
+        interpolation: 'bilinear'
+      normalize:
+        mean: [ 127.5, 127.5, 127.5 ]
+        std: [ 127.5, 127.5, 127.5 ]
+      totensor: ~
+  train_7:
+    name: sideface_0126
+    type: FaceLandmarksDataset
+    image_dir: '/workspace/users/zzh/dataset/data2/data3/sideface_0126/image'
+    csv_dir: '/workspace/users/zzh/dataset/data2/data3/sideface_0126/sensetime_pose_out'
     io_backend:
       type: disk
 
@@ -102,7 +153,7 @@ network:
 
 # path
 path:
-  pretrain_network: '/workspace/users/zhihua19/face_landmark/experiments/train_face_landmarks/models/net_200000.pth'
+  pretrain_network: '/workspace/users/zhihua19/face_landmark/experiments/train_landmarks_with_weight/models/net_200000.pth'
   param_key: params
   strict_load: false
   resume_state: ~

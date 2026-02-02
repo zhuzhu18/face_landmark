@@ -26,9 +26,11 @@ def load_model(model_path, device='cuda'):
         'landmark_head_blocks': 3,
         'pose_head_blocks': 1,
         'visibility_head_blocks': 1,
+        'confidence_head_blocks': 1,
         'landmark_dim': 480,
         'pose_dim': 3,
-        'visibility_dim': 240
+        'visibility_dim': 106,
+        'confidence_dim': 1
     }
 
     # 构建网络
@@ -65,7 +67,7 @@ def load_model(model_path, device='cuda'):
     return model
 
 x = torch.rand(1, 3, 192, 192)
-model = load_model('/workspace/users/zhihua19/face_landmark/experiments/train_face_pose/models/net_200000.pth', 'cpu')
+model = load_model('/workspace/users/zhihua19/face_landmark/experiments/face_confidence_moredata/models/net_200000.pth', 'cpu')
 torch.onnx.export(
-    model, x, './blazeface.onnx', input_names=['img'], output_names=['landmarks', 'pose', 'visibility']
+    model, x, './blazeface.onnx', input_names=['img'], output_names=['landmarks', 'pose', 'visibility', 'confidence']
 )

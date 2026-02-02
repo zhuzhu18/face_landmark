@@ -63,6 +63,10 @@ class FaceLandmarkModel(BaseModel):
             self.cri_visibility = build_loss(train_opt['visibility_opt']).to(self.device)
         else:
             self.cri_visibility = None
+        if train_opt.get('confidence_opt'):
+            self.cri_confidence = build_loss(train_opt['confidence_opt']).to(self.device)
+        else:
+            self.cri_confidence = None
 
         # set up optimizers and schedulers
         self.setup_optimizers()
@@ -90,7 +94,7 @@ class FaceLandmarkModel(BaseModel):
 
     def optimize_parameters(self, current_iter):
         self.optimizer.zero_grad()
-        self.output_landmarks, self.output_pose, self.output_visibility = self.net(self.img)
+        self.output_landmarks, self.output_pose, self.output_visibility, self.output_confidence = self.net(self.img)
 
         l_total = 0
         loss_dict = OrderedDict()
@@ -109,6 +113,11 @@ class FaceLandmarkModel(BaseModel):
             l_visibility = self.cri_visibility(self.output_visibility, self.visibility)
             l_total += l_visibility
             loss_dict['l_visibility'] = l_visibility
+        # confidence loss
+        if self.cri_confidence:
+            l_confidence = self.cri_confidence(self.output_confidence, self.confidence)
+            l_total += l_confidence
+            loss_dict['l_confidence'] = l_confidence
 
         l_total.backward()
         self.optimizer.step()
