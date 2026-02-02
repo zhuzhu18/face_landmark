@@ -151,6 +151,23 @@ datasets:
         mean: [ 127.5, 127.5, 127.5 ]
         std: [ 127.5, 127.5, 127.5 ]
       totensor: ~
+  train_9:
+    name: no_face
+    type: FaceConfidenceDataset
+    image_dir: '/workspace/users/zzh/dataset/data2/no_face/image'
+    csv_path: '/workspace/users/zzh/dataset/data2/no_face/face_confidence.csv'
+    io_backend:
+      type: disk
+
+    augment:
+      cvtColor: 'bgr2rgb'
+      resize:
+        dsize: [ 192, 192 ]
+        interpolation: 'bilinear'
+      normalize:
+        mean: [ 127.5, 127.5, 127.5 ]
+        std: [ 127.5, 127.5, 127.5 ]
+      totensor: ~
 
 # network structures
 network:

@@ -5,7 +5,7 @@ import time
 import torch
 import os
 from os import path as osp
-from torch.utils.data import ConcatDataset
+from torch.utils.data import ConcatDataset, Subset, random_split
 
 from face_landmark.data import build_dataloader, build_dataset
 from face_landmark.data.data_sampler import EnlargedSampler
@@ -63,7 +63,10 @@ def create_train_val_dataloader(opt, logger):
 
         # Combine all training datasets
         if len(train_sets) > 1:
-            combined_train_set = ConcatDataset(train_sets)
+            combined_train_set = ConcatDataset(train_sets[:-1])
+            pos_sets = random_split(combined_train_set, [len(train_sets[-1]), len(combined_train_set)-len(train_sets[-1])])[0]
+            neg_sets = train_sets[-1]
+            combined_train_set = ConcatDataset([pos_sets, neg_sets])
         else:
             combined_train_set = train_sets[0]
 
