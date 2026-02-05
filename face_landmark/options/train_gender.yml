@@ -1,0 +1,119 @@
+name: face_gender_celeb
+# name: debug_model
+model_type: FaceLandmarkModel
+# model_type: BackboneFTModel
+num_gpu: auto  # set num_gpu: 0 for cpu mode
+manual_seed: 123
+
+# dataset and data loader settings
+datasets:
+  train_1:
+    name: celeb
+    type: FaceGenderDataset
+    image_dir: '/workspace/users/zzh/dataset/data2/celeb/image'
+    csv_path: '/workspace/users/zzh/dataset/data2/celeb/face_attribute_discretization.csv'
+    io_backend:
+      type: disk
+    dataset_enlarge_ratio: 1
+
+    # data loader
+    use_shuffle: true
+    num_worker_per_gpu: 4
+    batch_size_per_gpu: 64
+    prefetch_mode: cpu
+    num_prefetch_queue: 640
+
+    augment:
+      cvtColor: 'bgr2rgb'
+      resize:
+        dsize: [ 192, 192 ]
+        interpolation: 'bilinear'
+      normalize:
+        mean: [ 127.5, 127.5, 127.5 ]
+        std: [ 127.5, 127.5, 127.5 ]
+      totensor: ~
+
+# network structures
+network:
+  type: BlazeFace
+  in_channels: 3
+  in_planes: 16
+  out_planes: 32
+  num_blocks: [3, 3, 3, 3, 2]
+  strides: [2, 2, 2, 2, 1]
+  expansions: [2, 2, 2, 1, 1]
+  landmark_head_blocks: 3
+  pose_head_blocks: 1
+  visibility_head_blocks: 1
+  confidence_head_blocks: 1
+  gender_head_blocks: 1
+  expression_head_blocks: 1
+  landmark_dim: 480
+  pose_dim: 3
+  visibility_dim: 106
+  confidence_dim: 1
+  gender_dim: 1
+  expression_dim: 3
+
+# path
+path:
+  pretrain_network: '/workspace/users/zhihua19/face_landmark/experiments/face_confidence_moredata/models/net_200000.pth'
+  param_key: params
+  strict_load: false
+  resume_state: ~
+
+# training settings
+train:
+  optim:
+    type: AdamW
+    lr: !!float 1e-3
+    weight_decay: !!float 1e-5
+
+  scheduler:
+    type: CosineAnnealingLR
+    T_max: 10
+    eta_min: 0
+    # type: StepLR
+    # step_size: !!float 1e9
+    # gamma: 1.0
+
+  total_iter: 200000
+#  total_epoch: 10          # 优先考虑total_epoch
+  finetune_start_iter: 0
+  warmup_iter: -1  # no warm up
+
+  # losses
+  gender_opt:
+    type: FocalLoss
+    alpha: !!float 0.25
+    gamma: 2
+
+# validation settings
+val:
+  val_freq: !!float 2.5e3
+  save_img: false
+  pbar: true
+
+#  key_metric: sharp_plcc # if this metric improve, update all metrics. If not specified, each best metric results will be updated separately
+#  metrics:
+#    srcc:
+#      type: calculate_srcc
+#
+#    plcc:
+#      type: calculate_plcc
+
+# logging settings
+logger:
+  print_freq: 100
+  save_checkpoint_freq: !!float 2.5e3
+  use_tb_logger: false
+  wandb:
+    project: ~
+    resume_id: ~
+
+# dist training settings
+dist_params:
+  backend: nccl
+  port: 29500
+
+find_unused_parameters: true

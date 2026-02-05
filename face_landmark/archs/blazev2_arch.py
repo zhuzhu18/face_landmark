@@ -11,7 +11,8 @@ class BlazeFace(nn.Module):
     def __init__(self, in_channels=3, in_planes=16, out_planes=32,
                  num_blocks=[3, 3, 3, 3, 2], strides=[2, 2, 2, 2, 1], expansions=[2, 2, 2, 1, 1],
                  landmark_head_blocks=3, pose_head_blocks=1, visibility_head_blocks=1, confidence_head_blocks=1,
-                 landmark_dim=480, pose_dim=3, visibility_dim=106, confidence_dim=1):
+                 gender_head_blocks=1, expression_head_blocks=1, landmark_dim=480, pose_dim=3, visibility_dim=106, 
+                 confidence_dim=1, gender_dim=1, expression_dim=3):
         super(BlazeFace, self).__init__()
         self.in_channels = in_channels
         self.in_planes = in_planes
@@ -22,6 +23,8 @@ class BlazeFace(nn.Module):
         self.pose_head = self.make_head(pose_head_blocks, pose_dim)
         self.visibility_head = self.make_head(visibility_head_blocks, visibility_dim)
         self.confidence_head = self.make_head(confidence_head_blocks, confidence_dim)
+        self.gender_head = self.make_head(gender_head_blocks, gender_dim)
+        self.expression_head = self.make_head(expression_head_blocks, expression_dim)
 
         self.set_grad()
 
@@ -54,17 +57,21 @@ class BlazeFace(nn.Module):
         pose = self.pose_head(x)
         visibility = self.visibility_head(x)
         confidence = self.confidence_head(x)
+        gender = self.gender_head(x)
+        expression = self.expression_head(x)
 
         landmarks = landmarks.view(landmarks.size(0), -1)  # -> (bs, 480)
         pose = pose.view(pose.size(0), -1)
-        visibility = visibility.view(visibility.size(0), -1)    # remove sigmoid
-        confidence = confidence.view(confidence.size(0), -1).sigmoid()    # remove sigmoid
+        visibility = visibility.view(visibility.size(0), -1).sigmoid()
+        confidence = confidence.view(confidence.size(0), -1).sigmoid()
+        gender = gender.view(gender.size(0), -1).sigmoid()
+        expression = expression.view(expression.size(0), -1)
 
-        return landmarks, pose, visibility, confidence
+        return landmarks, pose, visibility, confidence, gender, expression
 
     def set_grad(self):
         for name, param in self.named_parameters():
-            if re.match(r'^confidence', name) is None:
+            if re.match(r'^expression', name) is None:
                 param.requires_grad = False
             else:
                 param.requires_grad = True
@@ -72,6 +79,6 @@ class BlazeFace(nn.Module):
     def train(self: T, mode: bool = True) -> T:
         super(BlazeFace, self).train(mode)
         for name, module in self.named_modules():
-            if isinstance(module, (nn.BatchNorm2d, nn.BatchNorm1d, nn.Dropout)) and (not name.startswith('confidence')):      # 避免训练时调用调用net.train()更新BN层的running_mean和running_var参数
+            if isinstance(module, (nn.BatchNorm2d, nn.BatchNorm1d, nn.Dropout)) and (not name.startswith('expression')):      # 避免训练时调用调用net.train()更新BN层的running_mean和running_var参数
                 module.eval()
         return self

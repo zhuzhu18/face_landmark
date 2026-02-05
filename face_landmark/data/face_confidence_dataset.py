@@ -59,7 +59,7 @@ class FaceConfidenceDataset(data.Dataset):
         # return {'img': img_tensor, 'landmarks': landmarks_tensor}
         confidence = sample['confidence']
         img_tensor = self.transform(image)
-        confidence_tensor = torch.as_tensor(confidence, dtype=torch.float32)
+        confidence_tensor = torch.as_tensor([confidence], dtype=torch.float32)
         return {'img': img_tensor, 'confidence': confidence_tensor}
 
     def get_transforms(self, opt):

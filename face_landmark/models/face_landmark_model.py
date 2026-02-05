@@ -67,6 +67,14 @@ class FaceLandmarkModel(BaseModel):
             self.cri_confidence = build_loss(train_opt['confidence_opt']).to(self.device)
         else:
             self.cri_confidence = None
+        if train_opt.get('gender_opt'):
+            self.cri_gender = build_loss(train_opt['gender_opt']).to(self.device)
+        else:
+            self.cri_gender = None
+        if train_opt.get('expression_opt'):
+            self.cri_expression = build_loss(train_opt['expression_opt']).to(self.device)
+        else:
+            self.cri_expression = None
 
         # set up optimizers and schedulers
         self.setup_optimizers()
@@ -94,7 +102,7 @@ class FaceLandmarkModel(BaseModel):
 
     def optimize_parameters(self, current_iter):
         self.optimizer.zero_grad()
-        self.output_landmarks, self.output_pose, self.output_visibility, self.output_confidence = self.net(self.img)
+        self.output_landmarks, self.output_pose, self.output_visibility, self.output_confidence, self.output_gender, self.output_expression = self.net(self.img)
 
         l_total = 0
         loss_dict = OrderedDict()
@@ -118,6 +126,14 @@ class FaceLandmarkModel(BaseModel):
             l_confidence = self.cri_confidence(self.output_confidence, self.confidence)
             l_total += l_confidence
             loss_dict['l_confidence'] = l_confidence
+        if self.cri_gender:
+            l_gender = self.cri_gender(self.output_gender, self.gender)
+            l_total += l_gender
+            loss_dict['l_gender'] = l_gender
+        if self.cri_expression:
+            l_expression = self.cri_expression(self.output_expression, self.expression)
+            l_total += l_expression
+            loss_dict['l_expression'] = l_expression
 
         l_total.backward()
         self.optimizer.step()

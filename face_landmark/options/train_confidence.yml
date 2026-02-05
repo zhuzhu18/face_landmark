@@ -216,9 +216,9 @@ train:
 
   # losses
   confidence_opt:
-    type: MSELoss
-    loss_weight: !!float 1.0
-    reduction: mean
+    type: FocalLoss
+    alpha: !!float 0.25
+    gamma: 2
 
 # validation settings
 val:

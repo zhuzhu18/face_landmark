@@ -9,7 +9,7 @@ python -m torch.distributed.launch \
   --master_port=4321 \
   --master_addr=127.0.0.1 \
   train.py \
-  -opt face_landmark/options/train_confidence.yml \
+  -opt face_landmark/options/train_expression.yml \
   --launcher pytorch \
   --force_yml datasets:train_1:pin_memory=false \
   --auto_resume      # 自动根据training_states中的最大编号的xxx.state来恢复训练

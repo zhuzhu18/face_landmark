@@ -2,10 +2,12 @@ import datetime
 import logging
 import math
 import time
+
+import numpy as np
 import torch
 import os
 from os import path as osp
-from torch.utils.data import ConcatDataset, Subset, random_split
+from torch.utils.data import ConcatDataset, Subset
 
 from face_landmark.data import build_dataloader, build_dataset
 from face_landmark.data.data_sampler import EnlargedSampler
@@ -63,10 +65,18 @@ def create_train_val_dataloader(opt, logger):
 
         # Combine all training datasets
         if len(train_sets) > 1:
-            combined_train_set = ConcatDataset(train_sets[:-1])
-            pos_sets = random_split(combined_train_set, [len(train_sets[-1]), len(combined_train_set)-len(train_sets[-1])])[0]
-            neg_sets = train_sets[-1]
-            combined_train_set = ConcatDataset([pos_sets, neg_sets])
+            all_labels = []
+            for train_set in train_sets:
+                all_labels.append(np.asarray([sample['confidence'] for sample in train_set.samples]))
+            all_labels = np.concatenate(all_labels)
+            
+            combined_train_set = ConcatDataset(train_sets)
+            pos_indices = (all_labels == 1).nonzero()[0]
+            neg_indices = (all_labels == 0).nonzero()[0]
+            sampled_pos_idx = np.random.permutation(pos_indices)[:len(neg_indices)]
+            selected_indices = sampled_pos_idx.tolist() + neg_indices.tolist()
+            np.random.shuffle(selected_indices)
+            combined_train_set = Subset(combined_train_set, selected_indices)
         else:
             combined_train_set = train_sets[0]
 
@@ -96,7 +106,7 @@ def create_train_val_dataloader(opt, logger):
             total_epochs = math.ceil(total_iters / num_iter_per_epoch)
 
         logger.info('Combined training statistics:'
-                    f'\n\tNumber of train images: {total_train_images}'
+                    f'\n\tNumber of train images: {len(combined_train_set)}'
                     f'\n\tDataset enlarge ratio: {dataset_enlarge_ratio}'
                     f'\n\tUse shuffle for train set: {use_shuffle}'
                     f'\n\tBatch size per gpu: {first_dataset_opt["batch_size_per_gpu"]}'
