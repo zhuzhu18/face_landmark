@@ -1,4 +1,4 @@
-name: face_expression_celeb
+name: face_expression
 # name: debug_model
 model_type: FaceLandmarkModel
 # model_type: BackboneFTModel
@@ -12,6 +12,31 @@ datasets:
     type: FaceExpressionDataset
     image_dir: '/workspace/users/zzh/dataset/data2/celeb/image'
     csv_path: '/workspace/users/zzh/dataset/data2/celeb/face_expression.csv'
+    io_backend:
+      type: disk
+    dataset_enlarge_ratio: 1
+
+    # data loader
+    use_shuffle: true
+    num_worker_per_gpu: 4
+    batch_size_per_gpu: 64
+    prefetch_mode: cpu
+    num_prefetch_queue: 640
+
+    augment:
+      cvtColor: 'bgr2rgb'
+      resize:
+        dsize: [ 192, 192 ]
+        interpolation: 'bilinear'
+      normalize:
+        mean: [ 127.5, 127.5, 127.5 ]
+        std: [ 127.5, 127.5, 127.5 ]
+      totensor: ~
+  train_2:
+    name: duzui
+    type: FaceExpressionDataset
+    image_dir: '/workspace/users/zzh/dataset/data2/pouted/image'
+    csv_path: '/workspace/users/zzh/dataset/data2/pouted/face_expression.csv'
     io_backend:
       type: disk
     dataset_enlarge_ratio: 1
@@ -48,7 +73,7 @@ network:
   confidence_head_blocks: 1
   gender_head_blocks: 1
   expression_head_blocks: 1
-  landmark_dim: 480
+  landmark_dim: 336
   pose_dim: 3
   visibility_dim: 106
   confidence_dim: 1
@@ -57,7 +82,7 @@ network:
 
 # path
 path:
-  pretrain_network: '/workspace/users/zhihua19/face_landmark/experiments/face_gender_celeb/models/net_200000.pth'
+  pretrain_network: '/workspace/users/zhihua19/face_landmark/experiments/face_confidence106/models/net_200000.pth'
   param_key: params
   strict_load: false
   resume_state: ~

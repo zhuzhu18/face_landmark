@@ -1,4 +1,4 @@
-name: face_gender_celeb
+name: face_gender
 # name: debug_model
 model_type: FaceLandmarkModel
 # model_type: BackboneFTModel
@@ -48,7 +48,7 @@ network:
   confidence_head_blocks: 1
   gender_head_blocks: 1
   expression_head_blocks: 1
-  landmark_dim: 480
+  landmark_dim: 336
   pose_dim: 3
   visibility_dim: 106
   confidence_dim: 1
@@ -57,7 +57,7 @@ network:
 
 # path
 path:
-  pretrain_network: '/workspace/users/zhihua19/face_landmark/experiments/face_confidence_moredata/models/net_200000.pth'
+  pretrain_network: '/workspace/users/zhihua19/face_landmark/experiments/face_expression/models/net_200000.pth'
   param_key: params
   strict_load: false
   resume_state: ~

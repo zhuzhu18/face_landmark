@@ -1,4 +1,4 @@
-name: face_visibility_moredata
+name: face_visibility106
 # name: debug_model
 model_type: FaceLandmarkModel
 # model_type: BackboneFTModel
@@ -134,6 +134,23 @@ datasets:
         mean: [ 127.5, 127.5, 127.5 ]
         std: [ 127.5, 127.5, 127.5 ]
       totensor: ~
+  train_8:
+    name: zhedang_face
+    type: FaceLandmarksDataset
+    image_dir: '/workspace/users/zzh/dataset/data2/zhedang_face/image'
+    csv_dir: '/workspace/users/zzh/dataset/data2/zhedang_face/sensetime_visibility_out'
+    io_backend:
+      type: disk
+
+    augment:
+      cvtColor: 'bgr2rgb'
+      resize:
+        dsize: [ 192, 192 ]
+        interpolation: 'bilinear'
+      normalize:
+        mean: [ 127.5, 127.5, 127.5 ]
+        std: [ 127.5, 127.5, 127.5 ]
+      totensor: ~
 
 # network structures
 network:
@@ -141,19 +158,19 @@ network:
   in_channels: 3
   in_planes: 16
   out_planes: 32
-  num_blocks: [3, 3, 3, 3, 2]
-  strides: [2, 2, 2, 2, 1]
-  expansions: [2, 2, 2, 1, 1]
+  num_blocks: [ 3, 3, 3, 3, 2 ]
+  strides: [ 2, 2, 2, 2, 1 ]
+  expansions: [ 2, 2, 2, 1, 1 ]
   landmark_head_blocks: 3
   pose_head_blocks: 1
   visibility_head_blocks: 1
-  landmark_dim: 480
+  landmark_dim: 336
   pose_dim: 3
   visibility_dim: 106
 
 # path
 path:
-  pretrain_network: '/workspace/users/zhihua19/face_landmark/experiments/face_pose_moredata/models/net_200000.pth'
+  pretrain_network: '/workspace/users/zhihua19/face_landmark/experiments/landmark168_with_weight/models/net_200000.pth'
   param_key: params
   strict_load: false
   resume_state: ~

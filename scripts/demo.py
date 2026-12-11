@@ -234,9 +234,9 @@ def load_model(model_path, device='cuda'):
         'landmark_head_blocks': 3,
         'pose_head_blocks': 1,
         'visibility_head_blocks': 1,
-        'landmark_dim': 480,
+        'landmark_dim': 336,
         'pose_dim': 3,
-        'visibility_dim': 240
+        'visibility_dim': 106
     }
 
     # 构建网络
@@ -290,7 +290,7 @@ def inference(model, img_tensor, device='cuda'):
     """
     with torch.no_grad():
         img_tensor = img_tensor.to(device)
-        landmarks, pose, visibility = model(img_tensor)
+        landmarks, pose, visibility, confidence, gender, expression = model(img_tensor)
 
     return landmarks, pose, visibility
 

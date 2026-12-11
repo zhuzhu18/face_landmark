@@ -65,18 +65,19 @@ def create_train_val_dataloader(opt, logger):
 
         # Combine all training datasets
         if len(train_sets) > 1:
-            all_labels = []
-            for train_set in train_sets:
-                all_labels.append(np.asarray([sample['confidence'] for sample in train_set.samples]))
-            all_labels = np.concatenate(all_labels)
-            
+            # all_labels = []
+            # for train_set in train_sets:
+            #     all_labels.append(np.asarray([sample['confidence'] for sample in train_set.samples]))
+            # all_labels = np.concatenate(all_labels)
+            #
+            # combined_train_set = ConcatDataset(train_sets)
+            # pos_indices = (all_labels == 1).nonzero()[0]
+            # neg_indices = (all_labels == 0).nonzero()[0]
+            # sampled_pos_idx = np.random.permutation(pos_indices)[:len(neg_indices)]
+            # selected_indices = sampled_pos_idx.tolist() + neg_indices.tolist()
+            # np.random.shuffle(selected_indices)
+            # combined_train_set = Subset(combined_train_set, selected_indices)
             combined_train_set = ConcatDataset(train_sets)
-            pos_indices = (all_labels == 1).nonzero()[0]
-            neg_indices = (all_labels == 0).nonzero()[0]
-            sampled_pos_idx = np.random.permutation(pos_indices)[:len(neg_indices)]
-            selected_indices = sampled_pos_idx.tolist() + neg_indices.tolist()
-            np.random.shuffle(selected_indices)
-            combined_train_set = Subset(combined_train_set, selected_indices)
         else:
             combined_train_set = train_sets[0]
 

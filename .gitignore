@@ -1,2 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Model weights and exported models
+*.pth
+*.pt
+*.onnx
+*.mnn
+pretrained_networks/
+
+# Training outputs
 experiments/
 test_samples/
+
+# Demo test images and generated results
+scripts/face*.png
+scripts/face*.jpg
+scripts/face*.jpeg

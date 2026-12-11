@@ -300,9 +300,9 @@ def load_model(model_path, device='cuda'):
         'landmark_head_blocks': 3,
         'pose_head_blocks': 1,
         'visibility_head_blocks': 1,
-        'landmark_dim': 480,
+        'landmark_dim': 336,
         'pose_dim': 3,
-        'visibility_dim': 240
+        'visibility_dim': 106
     }
 
     # 构建网络
@@ -356,9 +356,9 @@ def inference(model, img_tensor, device='cuda'):
     """
     with torch.no_grad():
         img_tensor = img_tensor.to(device)
-        landmarks, pose, visibility = model(img_tensor)
+        landmarks, pose, visibility, confidence, gender, expression = model(img_tensor)
 
-    return landmarks, pose, visibility
+    return landmarks, pose, visibility, confidence, gender, expression
 
 
 def process_video(model, video_path, output_path, device, input_size, radius, color, show_progress=True,
@@ -411,7 +411,7 @@ def process_video(model, video_path, output_path, device, input_size, radius, co
             frame_with_landmarks = original_img.copy()
         else:
             # 推理
-            landmarks, pose, visibility = inference(model, img_tensor, device)
+            landmarks, pose, visibility, confidence, gender, expression = inference(model, img_tensor, device)
 
             # 后处理（将关键点映射回原始图像）
             landmarks = postprocess_landmarks(landmarks, original_size, input_size, face_rect)
@@ -522,7 +522,7 @@ def process_image(model, image_path, output_path, device, input_size, radius, co
         image_with_landmarks = original_img.copy()
     else:
         # 进行关键点检测
-        landmarks, pose, visibility = inference(model, img_tensor, device)
+        landmarks, pose, visibility, confidence, gender, expression = inference(model, img_tensor, device)
 
         # 后处理关键点（将关键点映射回原始图像）
         landmarks = postprocess_landmarks(landmarks, original_size, input_size, face_rect)

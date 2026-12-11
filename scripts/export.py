@@ -29,7 +29,7 @@ def load_model(model_path, device='cuda'):
         'confidence_head_blocks': 1,
         'gender_head_blocks': 1,
         'expression_head_blocks': 1,
-        'landmark_dim': 480,
+        'landmark_dim': 336,
         'pose_dim': 3,
         'visibility_dim': 106,
         'confidence_dim': 1,
@@ -71,7 +71,7 @@ def load_model(model_path, device='cuda'):
     return model
 
 x = torch.rand(1, 3, 192, 192)
-model = load_model('/workspace/users/zhihua19/face_landmark/experiments/face_gender_celeb/models/net_200000.pth', 'cpu')
+model = load_model('/workspace/users/zhihua19/face_landmark/experiments/face_gender/models/net_200000.pth', 'cpu')
 torch.onnx.export(
     model, x, './blazeface.onnx', input_names=['img'], output_names=['landmarks', 'pose', 'visibility', 'confidence', 'gender', 'expression']
 )

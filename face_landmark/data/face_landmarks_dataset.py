@@ -26,11 +26,11 @@ class FaceLandmarksDataset(data.Dataset):
 
         for filename in scandir(self.csv_dir, suffix='.csv', recursive=False, full_path=False):
             # sensetime_HELEN_2330955274_1_2.csv -> HELEN_2330955274_1_2
-            # if opt['name'] in ['masked_faces', 'maskface_0126', 'sideface_0126']:
-            #     base_name = filename.replace('sensetime_pose_out_', '').replace('.csv', '')
-            # else:
-            #     base_name = filename.replace('sensetime_pose_', '').replace('.csv', '')
-            base_name = filename.replace('sensetime_visibility_out_', '').replace('.csv', '')
+            if opt['name'] in ['masked_faces', 'maskface_0126', 'sideface_0126', 'zhedang_face']:
+                base_name = filename.replace('sensetime_pose_out_', '').replace('.csv', '')
+            else:
+                base_name = filename.replace('sensetime_pose_', '').replace('.csv', '')
+            # base_name = filename.replace('sensetime_visibility_out_', '').replace('.csv', '')
 
             if base_name in valid_images:
                 img_path = valid_images[base_name]
@@ -66,7 +66,7 @@ class FaceLandmarksDataset(data.Dataset):
         visibility = df.iloc[:, 1:].values.astype(np.float32)
         img_tensor = self.transform(image)
         visibility_tensor = torch.from_numpy(visibility.flatten())
-        return {'img': img_tensor, 'visibility': visibility_tensor}
+        return {'img': img_tensor, 'pose': visibility_tensor}
 
     def get_transforms(self, opt):
         transform_list = []

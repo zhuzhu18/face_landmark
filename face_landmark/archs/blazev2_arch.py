@@ -71,7 +71,7 @@ class BlazeFace(nn.Module):
 
     def set_grad(self):
         for name, param in self.named_parameters():
-            if re.match(r'^expression', name) is None:
+            if re.match(r'^gender', name) is None:
                 param.requires_grad = False
             else:
                 param.requires_grad = True
@@ -79,6 +79,6 @@ class BlazeFace(nn.Module):
     def train(self: T, mode: bool = True) -> T:
         super(BlazeFace, self).train(mode)
         for name, module in self.named_modules():
-            if isinstance(module, (nn.BatchNorm2d, nn.BatchNorm1d, nn.Dropout)) and (not name.startswith('expression')):      # 避免训练时调用调用net.train()更新BN层的running_mean和running_var参数
+            if isinstance(module, (nn.BatchNorm2d, nn.BatchNorm1d, nn.Dropout)) and (not name.startswith('gender')):      # 避免训练时调用调用net.train()更新BN层的running_mean和running_var参数
                 module.eval()
         return self

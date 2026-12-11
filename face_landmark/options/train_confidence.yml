@@ -1,4 +1,4 @@
-name: face_confidence_moredata
+name: face_confidence106
 # name: debug_model
 model_type: FaceLandmarkModel
 # model_type: BackboneFTModel
@@ -182,14 +182,14 @@ network:
   pose_head_blocks: 1
   visibility_head_blocks: 1
   confidence_head_blocks: 1
-  landmark_dim: 480
+  landmark_dim: 336
   pose_dim: 3
   visibility_dim: 106
   confidence_dim: 1
 
 # path
 path:
-  pretrain_network: '/workspace/users/zhihua19/face_landmark/experiments/face_visibility_moredata/models/net_200000.pth'
+  pretrain_network: '/workspace/users/zhihua19/face_landmark/experiments/face_pose106/models/net_200000.pth'
   param_key: params
   strict_load: false
   resume_state: ~
